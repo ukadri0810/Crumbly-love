@@ -1,578 +1,503 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f3eee7" />
-  <title>Crumbly Love Co. — Brand Loader</title>
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f5f0e9" />
+  <title>Crumbly Love Co. — Premium Brand Loader</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
 
   <style>
-    :root {
-      --cream: #f3eee7;
-      --cream-light: #fbf8f4;
-      --cocoa: #5f4638;
-      --cocoa-deep: #3b281f;
-      --caramel: #bb8967;
-      --muted: rgba(95, 70, 56, 0.68);
+    :root{
+      --paper:#f5f0e9;
+      --paper-hi:#fcfaf7;
+      --cocoa:#5b4134;
+      --cocoa-deep:#2e201a;
+      --caramel:#b9805f;
+      --shadow:rgba(58,38,29,.16);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;min-height:100%;background:var(--paper)}
+    body{
+      overflow:hidden;
+      font-family:Manrope,system-ui,sans-serif;
+      color:var(--cocoa-deep);
     }
+    button{font:inherit}
 
-    html,
-    body {
-      min-height: 100%;
-      background: var(--cream);
-      font-family: "Manrope", sans-serif;
-      color: var(--cocoa-deep);
-    }
-
-    body {
-      overflow: hidden;
-    }
-
-    button {
-      font: inherit;
-    }
-
-    .loader {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
+    .loader{
+      position:fixed;
+      inset:0;
+      z-index:50;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
       background:
-        radial-gradient(circle at 50% 33%, rgba(255,255,255,.92), transparent 34%),
-        radial-gradient(circle at 16% 82%, rgba(187,137,103,.14), transparent 28%),
-        radial-gradient(circle at 86% 75%, rgba(95,70,56,.10), transparent 26%),
-        linear-gradient(180deg, #faf7f3 0%, #f1ebe3 100%);
-      transition: opacity .85s ease, visibility .85s ease;
+        radial-gradient(circle at 50% 42%, rgba(255,255,255,.98) 0 14%, rgba(255,255,255,.52) 35%, transparent 58%),
+        linear-gradient(180deg,#fbf8f4 0%,#f1e9df 100%);
+      transition:opacity .75s ease,visibility .75s ease;
     }
 
-    .loader::before {
-      content: "";
-      position: absolute;
-      inset: -30%;
+    .loader::before{
+      content:"";
+      position:absolute;
+      inset:-20%;
+      pointer-events:none;
+      opacity:.18;
+      background-image:
+        radial-gradient(circle,rgba(47,32,26,.22) 0 .55px,transparent .7px);
+      background-size:9px 9px;
+      animation:grain 9s linear infinite;
+      mix-blend-mode:multiply;
+    }
+
+    .loader.is-gone{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+
+    .stage{
+      --size:min(75vw,360px);
+      width:var(--size);
+      aspect-ratio:1;
+      position:relative;
+      display:grid;
+      place-items:center;
+      isolation:isolate;
+    }
+
+    .ambient{
+      position:absolute;
+      inset:-28%;
+      border-radius:50%;
       background:
-        repeating-radial-gradient(
-          circle at 50% 50%,
-          rgba(71, 48, 37, .025) 0 1px,
-          transparent 1px 5px
-        );
-      opacity: .34;
-      animation: grainDrift 10s linear infinite;
-      pointer-events: none;
+        radial-gradient(circle,rgba(185,128,95,.18),rgba(185,128,95,0) 67%);
+      filter:blur(24px);
+      opacity:0;
+      transform:scale(.72);
+      animation:ambientIn .9s .05s cubic-bezier(.2,.85,.3,1) forwards;
+      z-index:-4;
     }
 
-    .loader.is-finished {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
+    .disc{
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      background:#f7f3ed;
+      box-shadow:
+        0 36px 85px rgba(63,42,32,.16),
+        0 10px 30px rgba(63,42,32,.08),
+        inset 0 1px rgba(255,255,255,.96);
+      opacity:0;
+      transform:scale(.64);
+      animation:discIn .95s .3s cubic-bezier(.16,1,.3,1) forwards;
+      z-index:-2;
     }
 
-    .stage {
-      position: relative;
-      width: min(92vw, 540px);
-      min-height: 620px;
-      display: grid;
-      place-items: center;
+    .orbit{
+      position:absolute;
+      inset:-14px;
+      width:calc(100% + 28px);
+      height:calc(100% + 28px);
+      transform:rotate(-90deg);
+      overflow:visible;
+      z-index:-1;
     }
 
-    .halo {
-      position: absolute;
-      width: min(84vw, 440px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle, rgba(255,255,255,.84) 0 50%, rgba(255,255,255,0) 72%);
-      filter: blur(18px);
-      opacity: 0;
-      transform: scale(.8);
-      animation: haloIn 1.1s .15s cubic-bezier(.2,.8,.2,1) forwards;
+    .orbit circle{
+      fill:none;
+      stroke-linecap:round;
+      stroke-width:1.5;
+      stroke-dasharray:930;
+      stroke-dashoffset:930;
+      opacity:.76;
     }
 
-    .logo-shell {
-      position: relative;
-      width: min(72vw, 340px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      isolation: isolate;
-      opacity: 0;
-      transform: translateY(24px) scale(.88);
+    .orbit .main{
+      stroke:url(#orbitGradient);
       animation:
-        logoEntrance 1.15s .28s cubic-bezier(.18,.89,.32,1.28) forwards,
-        logoFloat 4s 1.5s ease-in-out infinite;
+        orbitDraw 1.7s .18s cubic-bezier(.65,0,.35,1) forwards,
+        orbitFade .55s 2.72s ease forwards;
     }
 
-    .logo-shell::before {
-      content: "";
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      border: 1px solid rgba(95,70,56,.13);
-      box-shadow:
-        0 26px 70px rgba(65,42,31,.15),
-        0 8px 24px rgba(65,42,31,.08);
-      z-index: -2;
+    .orbit .ghost{
+      stroke:rgba(91,65,52,.12);
+      stroke-dasharray:2 10;
+      stroke-dashoffset:0;
+      opacity:0;
+      animation:ghostIn .65s .55s ease forwards,orbitFade .55s 2.72s ease forwards;
     }
 
-    .logo-shell::after {
-      content: "";
-      position: absolute;
-      inset: -7px;
-      border-radius: 50%;
+    .cord{
+      position:absolute;
+      width:54%;
+      height:44%;
+      right:-21%;
+      top:19%;
+      overflow:visible;
+      z-index:2;
+      opacity:0;
+      animation:cordShow .1s .28s forwards,cordFade .35s 2.35s forwards;
+    }
+
+    .cord path{
+      fill:none;
+      stroke:var(--cocoa);
+      stroke-width:2;
+      stroke-linecap:round;
+      stroke-dasharray:440;
+      stroke-dashoffset:440;
+      animation:cordDraw 1.15s .3s cubic-bezier(.5,0,.3,1) forwards;
+    }
+
+    .fragment{
+      position:absolute;
+      display:block;
+      pointer-events:none;
+      user-select:none;
+      -webkit-user-drag:none;
+      opacity:0;
+      filter:drop-shadow(0 2px 1px rgba(65,42,32,.035));
+    }
+
+    .mixer{
+      width:51.1%;
+      right:1.8%;
+      top:9.7%;
+      transform-origin:70% 56%;
+      clip-path:inset(0 100% 0 0);
+      animation:
+        mixerReveal .86s .52s cubic-bezier(.22,.9,.25,1) forwards,
+        mixerSettle 1.3s 1.35s ease-in-out infinite alternate;
+    }
+
+    .wordmark{
+      width:62.1%;
+      left:9.05%;
+      top:40.95%;
+      clip-path:inset(0 100% 0 0);
+      animation:wordWrite 1.05s 1.05s cubic-bezier(.55,0,.22,1) forwards;
+    }
+
+    .submark{
+      width:37.7%;
+      left:35.55%;
+      top:61.2%;
+      transform:translateY(7px);
+      animation:submarkIn .58s 1.7s ease forwards;
+    }
+
+    .hearts-left{
+      width:12.7%;
+      left:5.2%;
+      top:42%;
+      transform:translateY(10px) rotate(-5deg) scale(.74);
+      animation:heartPop .58s 1.42s cubic-bezier(.16,1.4,.3,1) forwards;
+    }
+
+    .hearts-right{
+      width:15.1%;
+      left:66.8%;
+      top:63.1%;
+      transform:translateY(10px) rotate(8deg) scale(.72);
+      animation:heartPop .58s 1.88s cubic-bezier(.16,1.4,.3,1) forwards;
+    }
+
+    .crumb{
+      position:absolute;
+      width:5px;
+      height:5px;
+      border-radius:55% 45% 48% 52%;
+      background:var(--caramel);
+      opacity:0;
+      z-index:3;
+      box-shadow:0 1px 3px rgba(58,38,29,.1);
+    }
+
+    .crumb.c1{right:25%;top:40%;animation:crumbFly .95s 1.05s ease-out forwards}
+    .crumb.c2{right:18%;top:44%;width:3px;height:3px;animation:crumbFly2 1s 1.15s ease-out forwards}
+    .crumb.c3{right:31%;top:43%;width:4px;height:4px;animation:crumbFly3 .9s 1.24s ease-out forwards}
+
+    .exact-logo{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      border-radius:50%;
+      opacity:0;
+      transform:scale(.985);
+      user-select:none;
+      -webkit-user-drag:none;
+      animation:exactIn .52s 2.18s ease forwards;
+      z-index:5;
+    }
+
+    .shine{
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      overflow:hidden;
+      z-index:6;
+      pointer-events:none;
+      opacity:0;
+      animation:shineEnable .1s 2.3s forwards;
+    }
+
+    .shine::after{
+      content:"";
+      position:absolute;
+      top:-18%;
+      left:-48%;
+      width:28%;
+      height:136%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.43),transparent);
+      transform:rotate(13deg);
+      filter:blur(4px);
+      animation:shinePass .75s 2.33s ease-out forwards;
+    }
+
+    .signature{
+      position:absolute;
+      top:calc(100% + 30px);
+      left:50%;
+      translate:-50% 0;
+      white-space:nowrap;
+      font-size:10px;
+      font-weight:600;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      color:rgba(91,65,52,.48);
+      opacity:0;
+      transform:translateY(7px);
+      animation:signatureIn .55s 2.52s ease forwards,signatureOut .35s 3.12s ease forwards;
+    }
+
+    .wipe{
+      position:absolute;
+      width:var(--size);
+      aspect-ratio:1;
+      border-radius:50%;
+      background:var(--paper-hi);
+      z-index:20;
+      opacity:0;
+      transform:scale(.96);
+      pointer-events:none;
+      animation:wipeOut .78s 3.18s cubic-bezier(.7,0,.2,1) forwards;
+    }
+
+    .site{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:26px;
       background:
-        conic-gradient(
-          from -90deg,
-          transparent 0deg,
-          transparent 35deg,
-          rgba(95,70,56,.76) 110deg,
-          rgba(187,137,103,.76) 215deg,
-          transparent 320deg
-        );
-      -webkit-mask:
-        radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
-      mask:
-        radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
-      opacity: 0;
-      transform: rotate(-95deg);
-      animation: ringSweep 1.5s .55s cubic-bezier(.22,.61,.36,1) forwards;
-      z-index: -1;
+        radial-gradient(circle at 72% 22%,rgba(185,128,95,.18),transparent 25%),
+        radial-gradient(circle at 17% 82%,rgba(91,65,52,.10),transparent 27%),
+        linear-gradient(145deg,#fbf8f4,#eee3d7);
     }
 
-    .brand-logo {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 50%;
-      object-fit: cover;
-      clip-path: circle(0% at 50% 50%);
-      animation: exactLogoReveal 1.25s .42s cubic-bezier(.22,.8,.28,1) forwards;
-      filter: saturate(.96) contrast(1.02);
-      user-select: none;
-      -webkit-user-drag: none;
+    .hero{
+      max-width:760px;
+      text-align:center;
+      opacity:0;
+      transform:translateY(18px);
+      transition:opacity .8s ease,transform .8s ease;
     }
 
-    .light-pass {
-      position: absolute;
-      inset: 4%;
-      border-radius: 50%;
-      overflow: hidden;
-      pointer-events: none;
+    .site.ready .hero{
+      opacity:1;
+      transform:translateY(0);
     }
 
-    .light-pass::before {
-      content: "";
-      position: absolute;
-      top: -20%;
-      left: -52%;
-      width: 38%;
-      height: 140%;
-      transform: rotate(13deg);
-      background:
-        linear-gradient(
-          90deg,
-          transparent,
-          rgba(255,255,255,.42),
-          transparent
-        );
-      filter: blur(3px);
-      animation: sheen 1.1s 1.35s ease-out forwards;
+    .eyebrow{
+      font-size:11px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+      color:rgba(91,65,52,.56);
+      margin-bottom:15px;
     }
 
-    .heart {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      opacity: 0;
-      transform: rotate(45deg) scale(.2);
-      background: var(--caramel);
-      border-radius: 2px 2px 0 2px;
-      animation: heartRise 1.25s ease-out forwards;
+    h1{
+      font-family:"DM Serif Display",serif;
+      font-weight:400;
+      font-size:clamp(42px,9vw,88px);
+      line-height:.92;
+      letter-spacing:-.04em;
+      color:var(--cocoa-deep);
     }
 
-    .heart::before,
-    .heart::after {
-      content: "";
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: inherit;
+    .hero p{
+      max-width:520px;
+      margin:20px auto 0;
+      font-size:14px;
+      line-height:1.75;
+      color:rgba(46,32,26,.65);
     }
 
-    .heart::before {
-      left: -4px;
-      top: 0;
+    .replay{
+      margin-top:27px;
+      border:1px solid rgba(91,65,52,.14);
+      border-radius:999px;
+      padding:12px 17px;
+      color:var(--cocoa);
+      background:rgba(255,255,255,.62);
+      cursor:pointer;
+      box-shadow:0 12px 28px rgba(58,38,29,.07);
+      transition:.22s ease;
     }
 
-    .heart::after {
-      left: 0;
-      top: -4px;
+    .replay:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(58,38,29,.1)}
+
+    @keyframes ambientIn{to{opacity:1;transform:scale(1)}}
+    @keyframes discIn{to{opacity:1;transform:scale(1)}}
+    @keyframes orbitDraw{to{stroke-dashoffset:110}}
+    @keyframes ghostIn{to{opacity:1}}
+    @keyframes orbitFade{to{opacity:0}}
+    @keyframes cordShow{to{opacity:1}}
+    @keyframes cordDraw{to{stroke-dashoffset:0}}
+    @keyframes cordFade{to{opacity:0}}
+    @keyframes mixerReveal{
+      0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translate(22px,-10px) rotate(7deg)}
+      100%{opacity:1;clip-path:inset(0 0 0 0);transform:translate(0,0) rotate(0)}
+    }
+    @keyframes mixerSettle{
+      from{transform:rotate(-.45deg) translateY(0)}
+      to{transform:rotate(.75deg) translateY(-1px)}
+    }
+    @keyframes wordWrite{
+      0%{opacity:0;clip-path:inset(0 100% 0 0)}
+      14%{opacity:1}
+      100%{opacity:1;clip-path:inset(0 0 0 0)}
+    }
+    @keyframes submarkIn{to{opacity:1;transform:translateY(0)}}
+    @keyframes heartPop{
+      0%{opacity:0}
+      62%{opacity:1;transform:translateY(-2px) rotate(0) scale(1.08)}
+      100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+    }
+    @keyframes crumbFly{
+      0%{opacity:0;transform:translate(0,0) rotate(0) scale(.2)}
+      25%{opacity:.9}
+      100%{opacity:0;transform:translate(-20px,-33px) rotate(130deg) scale(.8)}
+    }
+    @keyframes crumbFly2{
+      0%{opacity:0;transform:translate(0,0) scale(.2)}
+      30%{opacity:.75}
+      100%{opacity:0;transform:translate(18px,-26px) rotate(-110deg) scale(.75)}
+    }
+    @keyframes crumbFly3{
+      0%{opacity:0;transform:translate(0,0) scale(.2)}
+      25%{opacity:.8}
+      100%{opacity:0;transform:translate(-6px,-39px) rotate(95deg) scale(.75)}
+    }
+    @keyframes exactIn{to{opacity:1;transform:scale(1)}}
+    @keyframes shineEnable{to{opacity:1}}
+    @keyframes shinePass{to{left:120%}}
+    @keyframes signatureIn{to{opacity:1;transform:translateY(0)}}
+    @keyframes signatureOut{to{opacity:0;transform:translateY(-4px)}}
+    @keyframes wipeOut{
+      0%{opacity:0;transform:scale(.96)}
+      10%{opacity:1}
+      100%{opacity:1;transform:scale(7)}
+    }
+    @keyframes grain{to{transform:translate3d(3%,-4%,0)}}
+
+    @media (max-width:480px){
+      .stage{--size:min(78vw,330px)}
+      .signature{top:calc(100% + 24px);font-size:9px}
     }
 
-    .heart.h1 { left: 17%; top: 66%; animation-delay: 1.25s; }
-    .heart.h2 { right: 17%; top: 70%; animation-delay: 1.48s; transform: rotate(45deg) scale(.16); }
-    .heart.h3 { right: 14%; top: 39%; animation-delay: 1.72s; transform: rotate(45deg) scale(.13); }
-
-    .copy {
-      position: absolute;
-      top: calc(50% + min(42vw, 210px));
-      width: 100%;
-      text-align: center;
-      padding: 0 24px;
-      opacity: 0;
-      transform: translateY(14px);
-      animation: copyIn .75s 1.2s ease forwards;
+    @media (max-height:650px){
+      .stage{--size:min(60vh,320px)}
+      .signature{top:calc(100% + 20px)}
     }
 
-    .status {
-      min-height: 24px;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: .04em;
-      color: var(--muted);
-      transition: opacity .18s ease, transform .18s ease;
-    }
-
-    .status.changing {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-
-    .progress-track {
-      position: relative;
-      width: min(70vw, 290px);
-      height: 6px;
-      margin: 16px auto 0;
-      border-radius: 999px;
-      overflow: hidden;
-      background: rgba(95,70,56,.10);
-      box-shadow:
-        inset 0 1px 1px rgba(255,255,255,.8),
-        0 7px 18px rgba(95,70,56,.07);
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0;
-      border-radius: inherit;
-      background:
-        linear-gradient(
-          90deg,
-          var(--cocoa-deep),
-          var(--cocoa),
-          var(--caramel)
-        );
-      box-shadow: 0 0 16px rgba(187,137,103,.35);
-      animation: loadProgress 3s 1.05s cubic-bezier(.22,.61,.36,1) forwards;
-    }
-
-    .progress-bar::after {
-      content: "";
-      display: block;
-      width: 24px;
-      height: 100%;
-      margin-left: auto;
-      background: rgba(255,255,255,.32);
-      filter: blur(5px);
-    }
-
-    .percentage {
-      margin-top: 9px;
-      font-size: 10px;
-      letter-spacing: .22em;
-      color: rgba(95,70,56,.46);
-    }
-
-    .page {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 50% 18%, rgba(255,255,255,.92), transparent 30%),
-        linear-gradient(180deg, #faf7f3, #f0e8df);
-    }
-
-    .page-inner {
-      max-width: 680px;
-      text-align: center;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity .8s ease, transform .8s ease;
-    }
-
-    .page.is-visible .page-inner {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .page h1 {
-      font-size: clamp(32px, 8vw, 72px);
-      line-height: .98;
-      letter-spacing: -.055em;
-      font-weight: 500;
-      color: var(--cocoa-deep);
-    }
-
-    .page p {
-      max-width: 520px;
-      margin: 18px auto 0;
-      line-height: 1.75;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .replay {
-      margin-top: 26px;
-      padding: 13px 18px;
-      border: 1px solid rgba(95,70,56,.13);
-      border-radius: 999px;
-      background: rgba(255,255,255,.72);
-      color: var(--cocoa);
-      cursor: pointer;
-      box-shadow: 0 10px 26px rgba(65,42,31,.07);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .replay:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 30px rgba(65,42,31,.10);
-    }
-
-    @keyframes logoEntrance {
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes exactLogoReveal {
-      to {
-        clip-path: circle(72% at 50% 50%);
-      }
-    }
-
-    @keyframes ringSweep {
-      0% {
-        opacity: 0;
-        transform: rotate(-95deg);
-      }
-      30% {
-        opacity: 1;
-      }
-      100% {
-        opacity: .62;
-        transform: rotate(180deg);
-      }
-    }
-
-    @keyframes haloIn {
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    @keyframes sheen {
-      to {
-        left: 118%;
-      }
-    }
-
-    @keyframes logoFloat {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -5px; }
-    }
-
-    @keyframes heartRise {
-      0% {
-        opacity: 0;
-        translate: 0 10px;
-      }
-      30% {
-        opacity: .7;
-      }
-      100% {
-        opacity: 0;
-        translate: 0 -30px;
-        scale: .75;
-      }
-    }
-
-    @keyframes copyIn {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes loadProgress {
-      to { width: 100%; }
-    }
-
-    @keyframes grainDrift {
-      to { transform: translate3d(4%, -3%, 0); }
-    }
-
-    @media (max-height: 700px) {
-      .stage {
-        min-height: 540px;
-      }
-
-      .logo-shell {
-        width: min(62vw, 290px);
-      }
-
-      .copy {
-        top: calc(50% + min(36vw, 180px));
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-delay:0ms!important;
+        animation-iteration-count:1!important;
       }
     }
   </style>
 </head>
 
 <body>
-  <div class="loader" id="loader">
+  <section class="loader" id="loader" aria-label="Loading Crumbly Love Co.">
     <div class="stage">
-      <div class="halo"></div>
+      <div class="ambient"></div>
+      <div class="disc"></div>
 
-      <div class="logo-shell">
-        <!-- The exact supplied brand artwork is used here. -->
-        <img
-          class="brand-logo"
-          src="assets/crumbly-logo.png"
-          alt="Crumbly Love Co."
-        />
-        <div class="light-pass"></div>
-      </div>
+      <svg class="orbit" viewBox="0 0 390 390" aria-hidden="true">
+        <defs>
+          <linearGradient id="orbitGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5b4134" stop-opacity="0"/>
+            <stop offset="46%" stop-color="#5b4134" stop-opacity=".78"/>
+            <stop offset="100%" stop-color="#b9805f" stop-opacity=".42"/>
+          </linearGradient>
+        </defs>
+        <circle class="ghost" cx="195" cy="195" r="181"/>
+        <circle class="main" cx="195" cy="195" r="181"/>
+      </svg>
 
-      <span class="heart h1"></span>
-      <span class="heart h2"></span>
-      <span class="heart h3"></span>
+      <svg class="cord" viewBox="0 0 260 190" aria-hidden="true">
+        <path d="M258 24 C205 20 232 79 188 78 C146 77 184 134 132 129 C91 125 95 174 36 168"/>
+      </svg>
 
-      <div class="copy">
-        <p class="status" id="status">Whipping something special…</p>
+      <img class="fragment mixer" src="assets/mixer-line.png" alt="">
+      <img class="fragment wordmark" src="assets/wordmark-line.png" alt="">
+      <img class="fragment submark" src="assets/submark-line.png" alt="">
+      <img class="fragment hearts-left" src="assets/hearts-left.png" alt="">
+      <img class="fragment hearts-right" src="assets/hearts-right.png" alt="">
 
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-bar"></div>
-        </div>
+      <i class="crumb c1"></i>
+      <i class="crumb c2"></i>
+      <i class="crumb c3"></i>
 
-        <div class="percentage" id="percentage">00%</div>
-      </div>
+      <img class="exact-logo" src="assets/logo-full.png" alt="Crumbly Love Co.">
+      <div class="shine"></div>
+      <div class="signature">Whipped · baked · loved</div>
+      <div class="wipe"></div>
     </div>
-  </div>
+  </section>
 
-  <main class="page" id="page">
-    <div class="page-inner">
-      <h1>The homepage begins here.</h1>
+  <main class="site" id="site">
+    <div class="hero">
+      <div class="eyebrow">Crumbly Love Co.</div>
+      <h1>A little love in every crumble.</h1>
       <p>
-        This preview focuses only on the opening animation. The loader now uses
-        the exact logo from the supplied brand artwork instead of recreating its
-        mixer, lettering or heart details.
+        This page is only a transition preview. The animation is built from the
+        original supplied mark: its mixer, handwritten wordmark, spacing and heart details.
       </p>
-      <button class="replay" id="replay" type="button">
-        Replay animation
-      </button>
+      <button class="replay" id="replay" type="button">Replay the loader</button>
     </div>
   </main>
 
   <script>
     const loader = document.getElementById("loader");
-    const page = document.getElementById("page");
-    const status = document.getElementById("status");
-    const percentage = document.getElementById("percentage");
+    const site = document.getElementById("site");
     const replay = document.getElementById("replay");
 
-    const messages = [
-      { at: 0, text: "Whipping something special…" },
-      { at: 32, text: "Folding in extra chocolate…" },
-      { at: 66, text: "Adding a little love…" },
-      { at: 88, text: "Ready to crumble." }
-    ];
+    let finishTimer;
 
-    let animationFrame;
-    let startTime;
-
-    function updateStatus(text) {
-      status.classList.add("changing");
-      setTimeout(() => {
-        status.textContent = text;
-        status.classList.remove("changing");
-      }, 180);
-    }
-
-    function runCounter(timestamp) {
-      if (!startTime) startTime = timestamp;
-
-      const elapsed = timestamp - startTime;
-      const duration = 4000;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const value = Math.round(eased * 100);
-
-      percentage.textContent = String(value).padStart(2, "0") + "%";
-
-      const currentMessage =
-        [...messages].reverse().find(message => value >= message.at);
-
-      if (currentMessage && status.dataset.current !== currentMessage.text) {
-        status.dataset.current = currentMessage.text;
-        updateStatus(currentMessage.text);
-      }
-
-      if (progress < 1) {
-        animationFrame = requestAnimationFrame(runCounter);
-      }
-    }
-
-    function finishLoader() {
-      loader.classList.add("is-finished");
-      page.classList.add("is-visible");
+    function finish(){
+      loader.classList.add("is-gone");
+      site.classList.add("ready");
       document.body.style.overflow = "auto";
     }
 
-    function begin() {
-      startTime = null;
-      status.dataset.current = messages[0].text;
-      status.textContent = messages[0].text;
-      percentage.textContent = "00%";
-      animationFrame = requestAnimationFrame(runCounter);
-      setTimeout(finishLoader, 4450);
+    function start(){
+      clearTimeout(finishTimer);
+      finishTimer = setTimeout(finish, 3820);
     }
 
-    replay.addEventListener("click", () => {
-      cancelAnimationFrame(animationFrame);
-      page.classList.remove("is-visible");
-      loader.classList.remove("is-finished");
-      document.body.style.overflow = "hidden";
-
-      /*
-        Reloading restarts all CSS animations cleanly and keeps the preview
-        behaviour identical across mobile browsers.
-      */
-      setTimeout(() => window.location.reload(), 120);
-    });
-
-    window.addEventListener("load", begin);
+    replay.addEventListener("click", () => location.reload());
+    addEventListener("load", start);
   </script>
 </body>
 </html>
